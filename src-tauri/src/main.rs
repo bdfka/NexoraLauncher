@@ -141,4 +141,4 @@ fn install_optimization_pack(minecraft_version:String,game_dir:String)->Result<S
  Ok(format!("Пакет оптимизации готов для Minecraft {minecraft_version}: {} модов установлено/уже было. Fabric API проверен. Не подошли или недоступны: {}. Перезапусти игру.",installed.len(),if skipped.is_empty(){"нет".into()}else{skipped.join(", ")}))
 }
 
-pub fn run(){tauri::Builder::default().invoke_handler(tauri::generate_handler![detect_java,choose_game_dir,install_loader,install_optifine,install_curseforge_pack,open_game_folder,install_optimization_pack,launch_game]).run(tauri::generate_context!()).expect("NexoraLauncher failed");}fn main(){run();}
+pub fn run(){tauri::Builder::default().invoke_handler(tauri::generate_handler![detect_java,choose_game_dir,get_minecraft_versions,install_minecraft_version,install_loader,install_optifine,install_curseforge_pack,open_game_folder,install_optimization_pack,launch_game]).run(tauri::generate_context!()).expect("NexoraLauncher failed");}fn main(){run();}
