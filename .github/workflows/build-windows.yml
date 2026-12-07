@@ -13,13 +13,27 @@ jobs:
         with:
           node-version: 20
       - uses: dtolnay/rust-toolchain@stable
-      - name: Generate Nexora Windows icon
+      - run: npm install
+      - name: Generate valid Nexora app icons
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force src-tauri/icons | Out-Null
-          [byte[]]$ico = @(0,0,1,0,1,0,1,1,0,0,1,0,32,0,48,0,0,0,22,0,0,0,40,0,0,0,1,0,0,0,2,0,0,0,1,0,32,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,226,43,138,255,0,0,0,0)
-          [IO.File]::WriteAllBytes("src-tauri/icons/icon.ico", $ico)
-      - run: npm install
+          @'
+          <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#9B4DFF"/>
+                <stop offset="1" stop-color="#5420A8"/>
+              </linearGradient>
+            </defs>
+            <rect width="1024" height="1024" rx="220" fill="#0B0B0F"/>
+            <rect x="72" y="72" width="880" height="880" rx="190" fill="url(#g)"/>
+            <path d="M280 760V264h112l240 310V264h112v496H632L392 450v310z" fill="#FFFFFF"/>
+          </svg>
+          '@ | Set-Content -Encoding utf8 src-tauri/icons/source.svg
+          npx tauri icon src-tauri/icons/source.svg
+          if (!(Test-Path src-tauri/icons/icon.ico)) { throw "Tauri did not generate icons/icon.ico" }
+          Get-ChildItem src-tauri/icons | Select-Object Name, Length
       - run: npm run tauri build
       - uses: actions/upload-artifact@v4
         with:
