@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['src/**','src-tauri/**','package.json','package-lock.json','vite.config.ts']
+    paths: ['src/**','src-tauri/**','package.json','package-lock.json','vite.config.ts','.github/workflows/**']
 jobs:
   build:
     runs-on: windows-latest
@@ -13,6 +13,12 @@ jobs:
         with:
           node-version: 20
       - uses: dtolnay/rust-toolchain@stable
+      - name: Generate Nexora Windows icon
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force src-tauri/icons | Out-Null
+          [byte[]]$ico = @(0,0,1,0,1,0,1,1,0,0,1,0,32,0,48,0,0,0,22,0,0,0,40,0,0,0,1,0,0,0,2,0,0,0,1,0,32,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,226,43,138,255,0,0,0,0)
+          [IO.File]::WriteAllBytes("src-tauri/icons/icon.ico", $ico)
       - run: npm install
       - run: npm run tauri build
       - uses: actions/upload-artifact@v4
