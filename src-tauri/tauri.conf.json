@@ -17,7 +17,7 @@
         "height": 780,
         "minWidth": 900,
         "minHeight": 620,
-        "decorations": true
+        "decorations": false
       }
     ]
   },
@@ -29,6 +29,20 @@
     ],
     "shortDescription": "Nexora Minecraft Launcher",
     "category": "Game",
-    "icon": ["icons/icon.ico"]
+    "icon": [
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "startMenuFolder": "NexoraLauncher",
+        "displayLanguageSelector": false,
+        "languages": [
+          "English",
+          "Russian"
+        ],
+        "installerIcon": "icons/icon.ico"
+      }
+    }
   }
 }
