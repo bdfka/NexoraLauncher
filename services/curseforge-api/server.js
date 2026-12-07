@@ -1,4 +1,5 @@
-import http from "node:http";\nimport {Readable} from "node:stream";
+import http from "node:http";
+import {Readable} from "node:stream";
 const PORT=process.env.PORT||3000;
 const KEY=process.env.CURSEFORGE_API_KEY;
 const send=(res,status,data,headers={})=>{res.writeHead(status,{"content-type":"application/json; charset=utf-8","access-control-allow-origin":"*","access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"content-type",...headers});res.end(JSON.stringify(data));};
