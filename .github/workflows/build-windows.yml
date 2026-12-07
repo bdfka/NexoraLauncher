@@ -1,20 +1,59 @@
 name: Build Windows launcher
+
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths: ['src/**','src-tauri/**','package.json','package-lock.json','vite.config.ts','.github/workflows/**']
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "src-tauri/**"
+      - "package.json"
+      - "vite.config.ts"
+      - ".github/workflows/build-windows.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexora-windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
+    name: Build NexoraLauncher for Windows
     runs-on: windows-latest
+    timeout-minutes: 45
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - uses: dtolnay/rust-toolchain@stable
-      - run: npm install
-      - name: Generate valid Nexora app icons
+          node-version: "20"
+          cache: npm
+
+      - name: Set up stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Print build environment
+        shell: pwsh
+        run: |
+          Write-Host "Commit: ${{ github.sha }}"
+          node --version
+          npm --version
+          rustc --version
+          cargo --version
+          if (!(Test-Path package.json)) { throw "package.json is missing" }
+          if (!(Test-Path src-tauri/tauri.conf.json)) { throw "Tauri config is missing" }
+          if (!(Test-Path src-tauri/Cargo.toml)) { throw "Rust manifest is missing" }
+
+      - name: Install JavaScript dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Generate Tauri application icons
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force src-tauri/icons | Out-Null
@@ -31,11 +70,31 @@ jobs:
             <path d="M280 760V264h112l240 310V264h112v496H632L392 450v310z" fill="#FFFFFF"/>
           </svg>
           '@ | Set-Content -Encoding utf8 src-tauri/icons/source.svg
+
           npx tauri icon src-tauri/icons/source.svg
-          if (!(Test-Path src-tauri/icons/icon.ico)) { throw "Tauri did not generate icons/icon.ico" }
+          if (!(Test-Path src-tauri/icons/icon.ico)) {
+            throw "Tauri icon generation did not produce src-tauri/icons/icon.ico"
+          }
           Get-ChildItem src-tauri/icons | Select-Object Name, Length
-      - run: npm run tauri build
-      - uses: actions/upload-artifact@v4
+
+      - name: Build Tauri application and installers
+        run: npx tauri build --verbose
+
+      - name: Verify installer outputs
+        shell: pwsh
+        run: |
+          $bundle = "src-tauri/target/release/bundle"
+          if (!(Test-Path $bundle)) { throw "Bundle directory was not created" }
+          $installers = Get-ChildItem $bundle -Recurse -File | Where-Object { $_.Extension -in @(".msi", ".exe") }
+          if (!$installers) { throw "No MSI or NSIS installer was produced" }
+          $installers | Select-Object FullName, Length
+
+      - name: Upload Windows installers
+        uses: actions/upload-artifact@v4
         with:
           name: NexoraLauncher-Windows
-          path: src-tauri/target/release/bundle/**/*
+          path: |
+            src-tauri/target/release/bundle/**/*.msi
+            src-tauri/target/release/bundle/**/*.exe
+          if-no-files-found: error
+          retention-days: 30
