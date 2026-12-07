@@ -57,10 +57,10 @@ fn install_minecraft_version(minecraft_version:String,game_dir:String)->Result<S
  let game=if game_dir.trim().is_empty(){default_game_dir()}else{PathBuf::from(game_dir)};
  let c=reqwest::blocking::Client::builder().user_agent("NexoraLauncher/1.0").build().map_err(|e|e.to_string())?;
  let manifest:serde_json::Value=c.get("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json").send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?.json().map_err(|e|e.to_string())?;
- let entry=manifest["versions"].as_array().and_then(|a|a.iter().find(|v|v["id"].as_str()==Some(&minecraft_version))).ok_or("Версия Minecraft отсутствует в официальном manifest")?;
+ let entry=manifest["versions"].as_array().and_then(|a|a.iter().find(|v|v["id"].as_str()==Some(minecraft_version.as_str()))).ok_or("Версия Minecraft отсутствует в официальном manifest")?;
  let meta_url=entry["url"].as_str().ok_or("У версии отсутствует metadata URL")?;
  let meta:serde_json::Value=c.get(meta_url).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?.json().map_err(|e|e.to_string())?;
- let vdir=game.join("versions").join(&minecraft_version);std::fs::create_dir_all(&vdir).map_err(|e|e.to_string())?;
+ let vdir=game.join("versions").join(&minecraft_version);std::fs::create_dir_all(&vdir).map_err(|e|e.to_string())?;let existing_jar=vdir.join(format!("{minecraft_version}.jar"));let existing_json=vdir.join(format!("{minecraft_version}.json"));if existing_jar.is_file()&&existing_json.is_file(){return Ok(format!("Minecraft {minecraft_version} уже установлен."));}
  std::fs::write(vdir.join(format!("{minecraft_version}.json")),serde_json::to_vec_pretty(&meta).map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
  let client_url=meta["downloads"]["client"]["url"].as_str().ok_or("У этой версии нет client download")?;
  let client_bytes=c.get(client_url).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?.bytes().map_err(|e|e.to_string())?;
