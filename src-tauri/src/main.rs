@@ -45,4 +45,41 @@ fn install_curseforge_pack(archive_path:String,game_dir:String)->Result<String,S
  Ok(format!("Импорт CurseForge завершён: загружено модов {downloaded}, файлов overrides {overrides}. Minecraft {mc}, загрузчик {loader}. Сначала установи соответствующий загрузчик в разделе «Установщик».{warning}"))
 }
 \n#[tauri::command]fn launch_game(config:Config,account:Account)->Result<String,String>{let java=if config.java_path.trim().is_empty(){"java".to_string()}else{config.java_path};let game=if config.game_dir.trim().is_empty(){default_game_dir()}else{PathBuf::from(config.game_dir)};let vdir=game.join("versions").join(&config.version);let jar=vdir.join(format!("{}.jar",config.version));let json=vdir.join(format!("{}.json",config.version));if !jar.exists()||!json.exists(){return Err(format!("Minecraft {} не установлен. Сначала установи эту версию в папку {}",config.version,vdir.display()));}let data:serde_json::Value=serde_json::from_slice(&std::fs::read(json).map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;let main=data["mainClass"].as_str().ok_or("В version.json нет mainClass")?;let mut cp=vec![jar.to_string_lossy().to_string()];if let Some(ls)=data["libraries"].as_array(){for l in ls{if let Some(p)=l["downloads"]["artifact"]["path"].as_str(){cp.push(game.join("libraries").join(p).to_string_lossy().to_string());}}}let natives=vdir.join("natives");std::fs::create_dir_all(&natives).map_err(|e|e.to_string())?;let mut c=Command::new(java);c.arg(format!("-Xms{}M",config.memory_min.max(512))).arg(format!("-Xmx{}M",config.memory_max.max(config.memory_min))).arg(format!("-Djava.library.path={}",natives.display())).arg("-cp").arg(cp.join(if cfg!(windows){";"}else{":"})).arg(main).arg("--username").arg(&account.name).arg("--version").arg(&config.version).arg("--gameDir").arg(&game).arg("--assetsDir").arg(game.join("assets")).arg("--assetIndex").arg(data["assetIndex"]["id"].as_str().unwrap_or("legacy")).arg("--uuid").arg(&account.uuid).arg("--accessToken").arg("0").arg("--userType").arg(if account.account_type=="offline"{"legacy"}else{"msa"});c.stdout(Stdio::null()).stderr(Stdio::null()).spawn().map_err(|e|format!("Не удалось запустить Java: {e}"))?;Ok(format!("Java запущена для {}. Эта сборка ожидает заранее установленные библиотеки и assets.",account.name))}
-pub fn run(){tauri::Builder::default().invoke_handler(tauri::generate_handler![detect_java,choose_game_dir,install_loader,install_optifine,install_curseforge_pack,launch_game]).run(tauri::generate_context!()).expect("NexoraLauncher failed");}fn main(){run();}
+
+#[tauri::command]
+fn open_game_folder(kind:String,game_dir:String)->Result<String,String>{
+ let base=if game_dir.trim().is_empty(){default_game_dir()}else{PathBuf::from(game_dir)};
+ let folder=match kind.as_str(){"mods"=>"mods","resourcepacks"=>"resourcepacks","saves"=>"saves","shaderpacks"=>"shaderpacks",_=>return Err("Неизвестная папка Minecraft".into())};
+ let path=base.join(folder);std::fs::create_dir_all(&path).map_err(|e|e.to_string())?;
+ #[cfg(target_os="windows")] Command::new("explorer").arg(&path).spawn().map_err(|e|e.to_string())?;
+ #[cfg(target_os="macos")] Command::new("open").arg(&path).spawn().map_err(|e|e.to_string())?;
+ #[cfg(all(unix,not(target_os="macos")))] Command::new("xdg-open").arg(&path).spawn().map_err(|e|e.to_string())?;
+ Ok(path.to_string_lossy().to_string())
+}
+#[tauri::command]
+fn install_optimization_pack(minecraft_version:String,game_dir:String)->Result<String,String>{
+ let game=if game_dir.trim().is_empty(){default_game_dir()}else{PathBuf::from(game_dir)};
+ let versions=game.join("versions");
+ let has_fabric=std::fs::read_dir(&versions).map_err(|_|"Сначала установи Fabric для выбранной версии Minecraft.".to_string())?.flatten().any(|e|{let n=e.file_name().to_string_lossy().to_lowercase();n.contains("fabric")&&n.contains(&minecraft_version)});
+ if !has_fabric{return Err(format!("Для Minecraft {minecraft_version} не найден профиль Fabric. Установи Fabric в разделе «Ресурсы» и повтори."));}
+ let mods=game.join("mods");std::fs::create_dir_all(&mods).map_err(|e|e.to_string())?;
+ let client=reqwest::blocking::Client::builder().user_agent("NexoraLauncher/0.4 (https://github.com/bdfka/NexoraLauncher)").build().map_err(|e|e.to_string())?;
+ let slugs=["fabric-api","sodium","lithium","ferritecore","immediatelyfast","entityculling","modernfix","moreculling","dynamic-fps","memoryleakfix","debugify","fastquit","krypton","smoothboot","badpackets","indium","reeses-sodium-options","sodium-extra","lambdynamiclights","sound-physics-remastered","enhanced-block-entities"];
+ let mut installed=Vec::new();let mut skipped=Vec::new();
+ for slug in slugs {
+  let url=format!("https://api.modrinth.com/v2/project/{slug}/version?game_versions=%5B%22{}%22%5D&loaders=%5B%22fabric%22%5D",minecraft_version);
+  let response=match client.get(&url).send(){Ok(r) if r.status().is_success()=>r,_=>{skipped.push(slug.to_string());continue;}};
+  let list:serde_json::Value=match response.json(){Ok(v)=>v,Err(_)=>{skipped.push(slug.to_string());continue;}};
+  let Some(ver)=list.as_array().and_then(|a|a.first()) else {skipped.push(slug.to_string());continue;};
+  let Some(file)=ver["files"].as_array().and_then(|a|a.iter().find(|f|f["primary"].as_bool()==Some(true)).or_else(||a.first())) else {skipped.push(slug.to_string());continue;};
+  let Some(download)=file["url"].as_str() else {skipped.push(slug.to_string());continue;};
+  let filename=file["filename"].as_str().unwrap_or(&format!("{slug}.jar")).to_string();
+  if mods.join(&filename).exists(){installed.push(format!("{slug} (уже есть)"));continue;}
+  let bytes=match client.get(download).send().and_then(|r|r.error_for_status()).and_then(|r|r.bytes()){Ok(b)=>b,Err(_)=>{skipped.push(slug.to_string());continue;}};
+  std::fs::write(mods.join(&filename),&bytes).map_err(|e|format!("Не удалось сохранить {filename}: {e}"))?;
+  installed.push(slug.to_string());
+ }
+ if !installed.iter().any(|s|s.starts_with("fabric-api")){return Err(format!("Не удалось установить Fabric API для Minecraft {minecraft_version}. Остальные файлы не удалены. Установлено: {}.",installed.len()));}
+ Ok(format!("Пакет оптимизации готов для Minecraft {minecraft_version}: {} модов установлено/уже было. Fabric API проверен. Не подошли или недоступны: {}. Перезапусти игру.",installed.len(),if skipped.is_empty(){"нет".into()}else{skipped.join(", ")}))
+}
+\npub fn run(){tauri::Builder::default().invoke_handler(tauri::generate_handler![detect_java,choose_game_dir,install_loader,install_optifine,install_curseforge_pack,open_game_folder,install_optimization_pack,launch_game]).run(tauri::generate_context!()).expect("NexoraLauncher failed");}fn main(){run();}
