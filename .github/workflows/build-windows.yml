@@ -1,0 +1,23 @@
+name: Build Windows launcher
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src/**','src-tauri/**','package.json','package-lock.json','vite.config.ts']
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm install
+      - run: npm run tauri build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NexoraLauncher-Windows
+          path: src-tauri/target/release/bundle/**/*
