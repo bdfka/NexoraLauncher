@@ -73,13 +73,13 @@ fn install_minecraft_version(minecraft_version:String,game_dir:String)->Result<S
    let target=libs.join(path);if let Some(p)=target.parent(){std::fs::create_dir_all(p).map_err(|e|e.to_string())?;}
    if !target.exists(){let b=c.get(url).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|format!("Библиотека {path}: {e}"))?.bytes().map_err(|e|e.to_string())?;std::fs::write(&target,&b).map_err(|e|e.to_string())?;lib_count+=1;}
   }
-  #[cfg(target_os="windows")] let native_key="natives-windows";
-  #[cfg(target_os="macos")] let native_key="natives-osx";
-  #[cfg(all(unix,not(target_os="macos")))] let native_key="natives-linux";
+  #[cfg(target_os="windows")] let native_key="windows";
+  #[cfg(target_os="macos")] let native_key="osx";
+  #[cfg(all(unix,not(target_os="macos")))] let native_key="linux";
   if let Some(classifier)=l["natives"][native_key].as_str(){
    let arch=if cfg!(target_pointer_width="64"){"64"}else{"32"};
    let classifier=classifier.replace("${arch}",arch);
-   if let Some(n)=l["downloads"]["classifiers"][&classifier].as_object(){
+   if let Some(n)=l["downloads"]["classifiers"][classifier.as_str()].as_object(){
     if let (Some(url),Some(path))=(n["url"].as_str(),n["path"].as_str()){
      let target=libs.join(path);if let Some(p)=target.parent(){std::fs::create_dir_all(p).map_err(|e|e.to_string())?;}
      if !target.exists(){let b=c.get(url).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?.bytes().map_err(|e|e.to_string())?;std::fs::write(&target,&b).map_err(|e|e.to_string())?;}
