@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "tauri": "tauri",
-    "start": "node backend/curseforge-proxy/server.js"
+    "start": "node services/curseforge-api/server.js"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.5.0",
