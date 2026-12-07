@@ -45,6 +45,63 @@ fn install_curseforge_pack(archive_path:String,game_dir:String)->Result<String,S
  Ok(format!("Импорт CurseForge завершён: загружено модов {downloaded}, файлов overrides {overrides}. Minecraft {mc}, загрузчик {loader}. Сначала установи соответствующий загрузчик в разделе «Установщик».{warning}"))
 }
 
+
+#[tauri::command]
+fn get_minecraft_versions()->Result<Vec<String>,String>{
+ let c=reqwest::blocking::Client::builder().user_agent("NexoraLauncher/1.0").build().map_err(|e|e.to_string())?;
+ let m:serde_json::Value=c.get("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json").send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?.json().map_err(|e|e.to_string())?;
+ Ok(m["versions"].as_array().ok_or("Некорректный version manifest")?.iter().filter_map(|v|v["id"].as_str().map(str::to_string)).collect())
+}
+#[tauri::command]
+fn install_minecraft_version(minecraft_version:String,game_dir:String)->Result<String,String>{
+ let game=if game_dir.trim().is_empty(){default_game_dir()}else{PathBuf::from(game_dir)};
+ let c=reqwest::blocking::Client::builder().user_agent("NexoraLauncher/1.0").build().map_err(|e|e.to_string())?;
+ let manifest:serde_json::Value=c.get("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json").send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?.json().map_err(|e|e.to_string())?;
+ let entry=manifest["versions"].as_array().and_then(|a|a.iter().find(|v|v["id"].as_str()==Some(&minecraft_version))).ok_or("Версия Minecraft отсутствует в официальном manifest")?;
+ let meta_url=entry["url"].as_str().ok_or("У версии отсутствует metadata URL")?;
+ let meta:serde_json::Value=c.get(meta_url).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?.json().map_err(|e|e.to_string())?;
+ let vdir=game.join("versions").join(&minecraft_version);std::fs::create_dir_all(&vdir).map_err(|e|e.to_string())?;
+ std::fs::write(vdir.join(format!("{minecraft_version}.json")),serde_json::to_vec_pretty(&meta).map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+ let client_url=meta["downloads"]["client"]["url"].as_str().ok_or("У этой версии нет client download")?;
+ let client_bytes=c.get(client_url).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?.bytes().map_err(|e|e.to_string())?;
+ std::fs::write(vdir.join(format!("{minecraft_version}.jar")),&client_bytes).map_err(|e|e.to_string())?;
+ let libs=game.join("libraries");let natives=vdir.join("natives");std::fs::create_dir_all(&libs).map_err(|e|e.to_string())?;std::fs::create_dir_all(&natives).map_err(|e|e.to_string())?;
+ let mut lib_count=0usize;
+ if let Some(items)=meta["libraries"].as_array(){for l in items{
+  let artifact=&l["downloads"]["artifact"];
+  if let (Some(url),Some(path))=(artifact["url"].as_str(),artifact["path"].as_str()){
+   let target=libs.join(path);if let Some(p)=target.parent(){std::fs::create_dir_all(p).map_err(|e|e.to_string())?;}
+   if !target.exists(){let b=c.get(url).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|format!("Библиотека {path}: {e}"))?.bytes().map_err(|e|e.to_string())?;std::fs::write(&target,&b).map_err(|e|e.to_string())?;lib_count+=1;}
+  }
+  #[cfg(target_os="windows")] let native_key="natives-windows";
+  #[cfg(target_os="macos")] let native_key="natives-osx";
+  #[cfg(all(unix,not(target_os="macos")))] let native_key="natives-linux";
+  if let Some(classifier)=l["natives"][native_key].as_str(){
+   let arch=if cfg!(target_pointer_width="64"){"64"}else{"32"};
+   let classifier=classifier.replace("${arch}",arch);
+   if let Some(n)=l["downloads"]["classifiers"][&classifier].as_object(){
+    if let (Some(url),Some(path))=(n["url"].as_str(),n["path"].as_str()){
+     let target=libs.join(path);if let Some(p)=target.parent(){std::fs::create_dir_all(p).map_err(|e|e.to_string())?;}
+     if !target.exists(){let b=c.get(url).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?.bytes().map_err(|e|e.to_string())?;std::fs::write(&target,&b).map_err(|e|e.to_string())?;}
+     let file=std::fs::File::open(&target).map_err(|e|e.to_string())?;let mut archive=zip::ZipArchive::new(file).map_err(|e|e.to_string())?;
+     for i in 0..archive.len(){let mut z=archive.by_index(i).map_err(|e|e.to_string())?;let name=z.name().to_string();if name.starts_with("META-INF/")||name.split('/').any(|p|p==".."){continue;}let out=natives.join(&name);if z.is_dir(){std::fs::create_dir_all(&out).map_err(|e|e.to_string())?;}else{if let Some(p)=out.parent(){std::fs::create_dir_all(p).map_err(|e|e.to_string())?;}let mut dst=std::fs::File::create(out).map_err(|e|e.to_string())?;std::io::copy(&mut z,&mut dst).map_err(|e|e.to_string())?;}}
+    }
+   }
+  }
+ }}
+ if let Some(ai)=meta.get("assetIndex"){
+  if let (Some(id),Some(url))=(ai["id"].as_str(),ai["url"].as_str()){
+   let idx:serde_json::Value=c.get(url).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?.json().map_err(|e|e.to_string())?;
+   let idx_dir=game.join("assets").join("indexes");std::fs::create_dir_all(&idx_dir).map_err(|e|e.to_string())?;
+   std::fs::write(idx_dir.join(format!("{id}.json")),serde_json::to_vec(&idx).map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+   if let Some(objects)=idx["objects"].as_object(){let root=game.join("assets").join("objects");for (_name,obj) in objects{
+    if let Some(hash)=obj["hash"].as_str(){if hash.len()<2{continue;}let target=root.join(&hash[..2]).join(hash);if !target.exists(){if let Some(p)=target.parent(){std::fs::create_dir_all(p).map_err(|e|e.to_string())?;}let url=format!("https://resources.download.minecraft.net/{}/{}",&hash[..2],hash);let b=c.get(url).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?.bytes().map_err(|e|e.to_string())?;std::fs::write(target,&b).map_err(|e|e.to_string())?;}}
+   }}
+  }
+ }
+ Ok(format!("Minecraft {minecraft_version} установлен: клиент, библиотеки ({lib_count} новых), natives и assets загружены. Можно запускать игру."))
+}
+
 #[tauri::command]fn launch_game(config:Config,account:Account)->Result<String,String>{let java=if config.java_path.trim().is_empty(){"java".to_string()}else{config.java_path};let game=if config.game_dir.trim().is_empty(){default_game_dir()}else{PathBuf::from(config.game_dir)};let vdir=game.join("versions").join(&config.version);let jar=vdir.join(format!("{}.jar",config.version));let json=vdir.join(format!("{}.json",config.version));if !jar.exists()||!json.exists(){return Err(format!("Minecraft {} не установлен. Сначала установи эту версию в папку {}",config.version,vdir.display()));}let data:serde_json::Value=serde_json::from_slice(&std::fs::read(json).map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;let main=data["mainClass"].as_str().ok_or("В version.json нет mainClass")?;let mut cp=vec![jar.to_string_lossy().to_string()];if let Some(ls)=data["libraries"].as_array(){for l in ls{if let Some(p)=l["downloads"]["artifact"]["path"].as_str(){cp.push(game.join("libraries").join(p).to_string_lossy().to_string());}}}let natives=vdir.join("natives");std::fs::create_dir_all(&natives).map_err(|e|e.to_string())?;let mut c=Command::new(java);c.arg(format!("-Xms{}M",config.memory_min.max(512))).arg(format!("-Xmx{}M",config.memory_max.max(config.memory_min))).arg(format!("-Djava.library.path={}",natives.display())).arg("-cp").arg(cp.join(if cfg!(windows){";"}else{":"})).arg(main).arg("--username").arg(&account.name).arg("--version").arg(&config.version).arg("--gameDir").arg(&game).arg("--assetsDir").arg(game.join("assets")).arg("--assetIndex").arg(data["assetIndex"]["id"].as_str().unwrap_or("legacy")).arg("--uuid").arg(&account.uuid).arg("--accessToken").arg("0").arg("--userType").arg(if account.account_type=="offline"{"legacy"}else{"msa"});c.stdout(Stdio::null()).stderr(Stdio::null()).spawn().map_err(|e|format!("Не удалось запустить Java: {e}"))?;Ok(format!("Java запущена для {}. Эта сборка ожидает заранее установленные библиотеки и assets.",account.name))}
 
 #[tauri::command]
