@@ -14,3 +14,47 @@
 .window-controls button:hover{background:#ffffff14;color:#fff}
 .window-controls button:last-child:hover{background:#d52b55;color:#fff}
 @media(max-width:850px){.windowbar{padding-left:12px}.window-controls button{width:38px}}
+
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+:root{color-scheme:dark;--nx-orange:#ff8a00}
+body{background:#080808;color:#f5eee4;font-family:'VT323',Consolas,monospace;font-size:18px}
+.shell{background:radial-gradient(ellipse at 70% 0%,#38200d 0,transparent 36%),#090909}
+aside{background:#0d0d0d;border-right:2px solid #392514;padding:20px 13px}
+.brand{padding:0 8px 20px;letter-spacing:1px;color:#ff9b24;font-family:'Press Start 2P',monospace;font-size:10px}
+.brand small{font-family:'VT323',monospace;color:#b87935;font-size:15px;letter-spacing:3px}
+.brand-icon{filter:drop-shadow(0 0 8px #ff8a0066)}
+aside>label{color:#d17a20;font-family:'Press Start 2P',monospace;font-size:8px;letter-spacing:1px;padding:13px 10px 9px}
+.nav{color:#c6b6a3;border-radius:0;border:2px solid transparent;padding:12px 10px;font-family:'VT323',monospace;font-size:19px}
+.nav.active,.nav:hover{color:#fff;background:#38210d;border-color:#a95d16;box-shadow:inset 4px 0 #ff8a00}
+.side-account{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:10px;background:#1a130d;border:2px solid #8a4c13;color:#fff;cursor:pointer;margin:0 0 16px;box-shadow:3px 3px 0 #000}
+.side-account>i{width:36px;height:36px;display:grid;place-items:center;background:#e77b00;color:#17100a;font-style:normal;font-family:'Press Start 2P';font-size:11px;border:2px solid #ffbd62}
+.side-account span:nth-child(2){min-width:0;flex:1}.side-account b,.side-account small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.side-account b{font-size:18px;color:#ffb04c}.side-account small{font-size:14px;color:#a78a6b}.side-chevron{font-size:25px;color:#ff9b24}
+.sidefoot{border-top:2px solid #392514;color:#b68b5c;font-size:17px}
+header{height:58px;background:#0d0d0d;border-bottom:2px solid #392514;padding:0 30px;color:#ff9b24;font-family:'Press Start 2P',monospace;font-size:8px;letter-spacing:1px}
+.windowbar{background:#050505;border-bottom:1px solid #4a2b11;color:#e88a22;font-family:'Press Start 2P',monospace;font-size:8px}
+.window-controls button{color:#e8a04a}.window-controls button:hover{background:#503014}.window-controls button:last-child:hover{background:#b7351c}
+section{padding:30px 36px}
+.hero{border:3px solid #a95d16;border-radius:0;min-height:320px;padding:38px;background:linear-gradient(120deg,#17110b,#241607 70%,#3b2109);box-shadow:6px 6px 0 #000}
+.hero>small,.eyebrow{font-family:'Press Start 2P',monospace;font-size:8px;letter-spacing:1px;color:#ff9c2e}
+.hero h1{font-family:'Press Start 2P',monospace;font-size:28px;line-height:1.55;letter-spacing:-1px;color:#fff1df}.hero em{color:#ff941f}
+.hero p,.muted{color:#c4ad91;font-size:19px;line-height:1.4}.art{color:#ff9b27;text-shadow:4px 4px 0 #5c2c08;font-family:'Press Start 2P',monospace;font-size:10px}.art b{font-size:18px}
+h1,h2,h3{font-family:'Press Start 2P',monospace;color:#f6e8d5}h1{font-size:22px;line-height:1.6}h2{font-size:13px;letter-spacing:0;margin-top:30px}h3{font-size:10px;line-height:1.8}
+article,.tiles>*,.foldertiles button,.loader,.home-version-panel{background:#15120e;border:2px solid #573719;border-radius:0;box-shadow:4px 4px 0 #050505}article{padding:19px}
+h3 svg{color:#ff941f}label{color:#d9a36b;font-size:16px}
+input:not([type=range]),select{background:#090909;border:2px solid #6b431f;border-radius:0;color:#ffe1bc;padding:11px;font-family:'VT323',monospace;font-size:19px}input:focus,select:focus{border-color:#ff941f;outline:1px solid #ff941f}
+button{font-family:'VT323',monospace}
+.primary,.secondary,.pixel-button{border-radius:0;border:2px solid #ffc06b;box-shadow:4px 4px 0 #050505;padding:12px 17px;font-family:'Press Start 2P',monospace;font-size:9px;line-height:1.8;letter-spacing:0}
+.primary,.pixel-button{background:#e87800;color:#160d04}.primary:hover,.pixel-button:hover{background:#ff9b1f;transform:translate(-1px,-1px);box-shadow:5px 5px 0 #050505}.primary:disabled,.pixel-button:disabled{opacity:.55}
+.secondary,.secondary-pixel{background:#21170e;color:#ffd29b;border-color:#8c571e}.play-pixel{margin:20px 12px 0 0;min-width:170px;min-height:54px}.secondary-pixel{min-height:54px}
+.accelerate{margin-left:auto;border:2px solid #9a5c1e;border-radius:0;background:#241507;color:#ffb24c;font-family:'Press Start 2P',monospace;font-size:8px;box-shadow:3px 3px 0 #000}.user{display:none}
+.tiles>*{color:#ffb04c}.tiles small,.hint{color:#b79b7c;font-size:15px}.account{border-top:1px solid #50351e}.account>i{border-radius:0;background:#e87800;color:#130d06}.account strong{color:#ff9d2c}.account button{border-radius:0;background:#2b1c0d;color:#ffae4d;border:1px solid #754719}
+.ram{color:#ff9d2c}input[type=range]{accent-color:#ff8a00;margin-top:16px}
+.loadergrid{grid-template-columns:repeat(5,minmax(0,1fr))}.loader{border-radius:0;background:#17120c;color:#fff0dd}.loader.selected{border-color:#ff9a22;background:#30200e;box-shadow:4px 4px 0 #000,0 0 0 1px #ff9a22}.loader>span{border-radius:0;background:#d87500;color:#1a1007}.loader small{color:#c2a27d;font-size:15px}
+.resource-tabs button{border:2px solid #64421f;background:#17120c;color:#d4b28b;border-radius:0;font-size:17px}.resource-tabs button.selected{background:#63340b;border-color:#ff9a22;color:#fff0d9}
+.resource-row,.packrow{border-top:1px solid #51351b}.external{color:#ffab43;font-size:17px}.foldertiles button{color:#ffb14d;font-size:17px}.foldertiles button:hover{border-color:#ff9a22;transform:translateY(-2px)}
+.toast{border:2px solid #ff941f;border-radius:0;background:#1b130a;color:#ffe0b9;font-size:18px}
+.home-version-panel{margin-bottom:20px;padding:20px 22px}.home-version-head{display:flex;align-items:center;justify-content:space-between}.home-version-head h2{margin:11px 0 0}.channel-count{color:#ffad4d;font-size:16px}
+.version-filters{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}.version-filters button{background:#0b0b0b;color:#c5a27c;border:2px solid #5b3b20;padding:8px 12px;font-size:16px;cursor:pointer}.version-filters button.picked{background:#6a390d;color:#fff0d9;border-color:#ff9a22;box-shadow:2px 2px 0 #000}
+.home-version-controls{display:grid;grid-template-columns:minmax(180px,1fr) minmax(160px,.8fr) auto;gap:12px;align-items:end}.home-version-controls>div{min-width:0}.home-version-controls label{font-family:'Press Start 2P',monospace;font-size:8px;display:block;margin-bottom:9px}.home-version-controls select{width:100%}.install-loader-home{min-height:43px;white-space:nowrap}.version-note{color:#aa9274;font-size:15px;margin:12px 0 0}.state{color:#d4ae7c;font-size:17px}
+@media(max-width:950px){.home-version-controls{grid-template-columns:1fr 1fr}.install-loader-home{grid-column:1/-1}.loadergrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){aside{width:72px;padding:12px 7px}.brand{padding:0 0 18px}.brand span,.side-account span,.nav:not(.active){display:none}.side-account{justify-content:center;padding:5px}.nav{justify-content:center;font-size:0}.nav svg{width:20px;height:20px}section{padding:18px}.hero{padding:22px}.hero h1{font-size:18px}.home-version-controls{grid-template-columns:1fr}.install-loader-home{grid-column:auto}.art{display:none}}
