@@ -58,3 +58,42 @@ button{font-family:'VT323',monospace}
 .home-version-controls{display:grid;grid-template-columns:minmax(180px,1fr) minmax(160px,.8fr) auto;gap:12px;align-items:end}.home-version-controls>div{min-width:0}.home-version-controls label{font-family:'Press Start 2P',monospace;font-size:8px;display:block;margin-bottom:9px}.home-version-controls select{width:100%}.install-loader-home{min-height:43px;white-space:nowrap}.version-note{color:#aa9274;font-size:15px;margin:12px 0 0}.state{color:#d4ae7c;font-size:17px}
 @media(max-width:950px){.home-version-controls{grid-template-columns:1fr 1fr}.install-loader-home{grid-column:1/-1}.loadergrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){aside{width:72px;padding:12px 7px}.brand{padding:0 0 18px}.brand span,.side-account span,.nav:not(.active){display:none}.side-account{justify-content:center;padding:5px}.nav{justify-content:center;font-size:0}.nav svg{width:20px;height:20px}section{padding:18px}.hero{padding:22px}.hero h1{font-size:18px}.home-version-controls{grid-template-columns:1fr}.install-loader-home{grid-column:auto}.art{display:none}}
+
+/* Unified pixel-art pass: every interactive surface uses crisp edges and pixel typography. */
+:root{--nx-orange:#ff8a00;--nx-orange-light:#ffb34f;--nx-black:#080706;--nx-panel:#17110b}
+body,button,input,select,textarea{font-family:'VT323',monospace!important;image-rendering:pixelated}
+h1,h2,h3,.eyebrow,header,.windowbar,.brand,aside>label,.primary,.secondary,.pixel-button,.accelerate{font-family:'Press Start 2P',monospace!important}
+button,select,input,article,.tile,.home-version-panel,.version-filters button,.nav,.window-controls button{border-radius:0!important}
+button{transition:background-color .12s,border-color .12s,transform .12s,box-shadow .12s}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffad42;outline-offset:2px}
+button:disabled{filter:grayscale(.4);cursor:not-allowed}
+.windowbar{height:42px;background:#050403;border-bottom:3px solid #713a0b;color:#ff9b24;letter-spacing:1px;font-size:8px;box-shadow:0 3px 0 #000}
+.windowbar>span{font-family:'Press Start 2P',monospace}
+.window-controls button{width:48px;border-left:1px solid #3b260f;font-family:'Press Start 2P',monospace!important}
+.window-controls button:last-child:hover{background:#9e2b12}
+header{height:62px;letter-spacing:1px}
+.nav,.side-account,.version-filters button,.resource-tabs button,.loader,.foldertiles button,.tiles button{box-shadow:3px 3px 0 #030201}
+.nav:active,.side-account:active,.version-filters button:active,.resource-tabs button:active,.loader:active,.foldertiles button:active,.tiles button:active,.primary:active,.secondary:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #030201}
+.home-version-panel{position:relative;overflow:hidden}
+.version-cover{display:grid;grid-template-columns:minmax(220px,1.05fr) minmax(180px,.95fr);min-height:154px;margin:0 0 22px;border:3px solid #9a5416;background:#100b06;box-shadow:5px 5px 0 #030201}
+.cover-scene{position:relative;overflow:hidden;min-height:154px;background:linear-gradient(#3d2710 0 52%,#79501d 52% 72%,#263b16 72%);image-rendering:pixelated}
+.pixel-sun{position:absolute;width:30px;height:30px;right:18%;top:20%;background:#ffb23f;box-shadow:0 0 0 6px #ffb23f33}
+.pixel-cloud{position:absolute;width:62px;height:12px;top:24%;left:13%;background:#e8c18a;box-shadow:12px -10px 0 -2px #e8c18a,26px 0 0 #e8c18a}
+.cloud-b{top:43%;left:55%;transform:scale(.65)}
+.pixel-mountain{position:absolute;bottom:27%;left:8%;width:0;height:0;border-left:54px solid transparent;border-right:54px solid transparent;border-bottom:70px solid #4b321b;filter:drop-shadow(8px 8px 0 #2d2114)}
+.mountain-b{left:43%;border-left-width:68px;border-right-width:68px;border-bottom-width:90px;border-bottom-color:#69451d}
+.pixel-ground{position:absolute;bottom:0;left:0;right:0;height:27%;background:repeating-linear-gradient(90deg,#38511e 0 18px,#2d4318 18px 36px);border-top:5px solid #64822b}
+.cover-copy{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px 24px}
+.cover-copy small,.cover-copy span{font-family:'Press Start 2P',monospace;font-size:8px;color:#c28a4b;line-height:1.8}
+.cover-copy strong{font-family:'Press Start 2P',monospace;font-size:clamp(16px,2.4vw,27px);color:#fff0d9;overflow-wrap:anywhere}
+.cover-copy span{color:#ff9c2c}
+.release-list{display:grid;gap:15px;margin-top:22px}
+.release-entry{border:2px solid #68401d;background:#15100a;padding:20px 22px;box-shadow:4px 4px 0 #030201}
+.release-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #503116;padding-bottom:12px;margin-bottom:16px}
+.release-meta span,.release-meta b{font-family:'Press Start 2P',monospace;font-size:8px;line-height:1.8;color:#d28a3e}
+.release-meta b{color:#ffab3d}
+.release-entry h3{margin:0 0 12px;color:#ffe4c1}
+.release-entry ul{padding-left:22px;margin:0;color:#d4b28b;font-size:19px;line-height:1.55}
+.release-entry li::marker{color:#ff941f}
+input[type=checkbox],input[type=radio]{accent-color:#ff8a00}
+@media(max-width:650px){.version-cover{grid-template-columns:1fr}.cover-scene{min-height:130px}.cover-copy{padding:16px}.windowbar{height:38px}.window-controls button{width:38px}}
