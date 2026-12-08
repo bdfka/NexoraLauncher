@@ -161,7 +161,7 @@ fn install_modrinth_resource(project_id:String,resource_type:String,minecraft_ve
  let effective_loader=if loader=="Vanilla"{"Fabric".to_string()}else{loader.clone()};
  if resource_type=="mod"{
   let versions=game.join("versions");let mut loader_ready=false;
-  if let Ok(entries)=std::fs::read_dir(&versions){for e in entries.flatten(){let n=e.file_name().to_string_lossy().to_lowercase();if n.contains(&minecraft_version.to_lowercase())&&((effective_loader=="Fabric"&&n.contains("fabric"))||(effective_loader=="Forge"&&n.contains("forge"))||(effective_loader=="NeoForge"&&n.contains("neoforge"))){loader_ready=true;break;}}}
+  if let Ok(entries)=std::fs::read_dir(&versions){for e in entries.flatten(){let n=e.file_name().to_string_lossy().to_lowercase();if n.contains(&minecraft_version.to_lowercase())&&((effective_loader=="Fabric"&&n.contains("fabric"))||(effective_loader=="Forge"&&n.contains("forge")&&!n.contains("neoforge"))||(effective_loader=="NeoForge"&&n.contains("neoforge"))){loader_ready=true;break;}}}
   if !loader_ready{install_loader(effective_loader.clone(),minecraft_version.clone(),if loader_version.trim().is_empty(){"latest".into()}else{loader_version},game.to_string_lossy().to_string(),java_path)?;}
  }
  let client=reqwest::blocking::Client::builder().user_agent("NexoraLauncher/1.0 (https://github.com/bdfka/NexoraLauncher)").build().map_err(|e|e.to_string())?;
