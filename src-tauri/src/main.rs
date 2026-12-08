@@ -50,7 +50,7 @@ fn install_curseforge_pack(archive_path:String,game_dir:String)->Result<String,S
 fn get_minecraft_versions()->Result<Vec<String>,String>{
  let c=reqwest::blocking::Client::builder().user_agent("NexoraLauncher/1.0").build().map_err(|e|e.to_string())?;
  let m:serde_json::Value=c.get("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json").send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?.json().map_err(|e|e.to_string())?;
- Ok(m["versions"].as_array().ok_or("Некорректный version manifest")?.iter().filter_map(|v|v["id"].as_str().map(str::to_string)).collect())
+ Ok(m["versions"].as_array().ok_or("Некорректный version manifest")?.iter().filter_map(|v|Some(serde_json::json!({"id":v["id"].as_str()?,"type":v["type"].as_str().unwrap_or("release"),"releaseTime":v["releaseTime"].as_str().unwrap_or("")}))).collect())
 }
 #[tauri::command]
 fn install_minecraft_version(minecraft_version:String,game_dir:String)->Result<String,String>{
