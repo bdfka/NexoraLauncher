@@ -141,4 +141,54 @@ fn install_optimization_pack(minecraft_version:String,game_dir:String)->Result<S
  Ok(format!("Пакет оптимизации готов для Minecraft {minecraft_version}: {} модов установлено/уже было. Fabric API проверен. Не подошли или недоступны: {}. Перезапусти игру.",installed.len(),if skipped.is_empty(){"нет".into()}else{skipped.join(", ")}))
 }
 
-pub fn run(){tauri::Builder::default().invoke_handler(tauri::generate_handler![detect_java,choose_game_dir,get_minecraft_versions,install_minecraft_version,install_loader,install_optifine,install_curseforge_pack,open_game_folder,install_optimization_pack,launch_game]).run(tauri::generate_context!()).expect("NexoraLauncher failed");}fn main(){run();}
+
+#[tauri::command]
+fn get_installed_minecraft_versions(game_dir:String)->Result<Vec<String>,String>{
+ let game=if game_dir.trim().is_empty(){default_game_dir()}else{PathBuf::from(game_dir)};
+ let root=game.join("versions");let mut found=Vec::new();
+ if !root.exists(){return Ok(found);}
+ for entry in std::fs::read_dir(root).map_err(|e|e.to_string())?{let entry=entry.map_err(|e|e.to_string())?;let name=entry.file_name().to_string_lossy().to_string();let dir=entry.path();if dir.join(format!("{name}.json")).is_file()&&dir.join(format!("{name}.jar")).is_file(){found.push(name);}}
+ found.sort();Ok(found)
+}
+#[tauri::command]
+fn install_modrinth_resource(project_id:String,resource_type:String,minecraft_version:String,loader:String,loader_version:String,game_dir:String,java_path:String,world_name:String)->Result<String,String>{
+ if resource_type=="modpack"{return Err("Автоустановка Modrinth .mrpack пока не поддерживается.".into());}
+ let game=if game_dir.trim().is_empty(){default_game_dir()}else{PathBuf::from(game_dir)};
+ let base=game.join("versions").join(&minecraft_version);
+ if !base.join(format!("{minecraft_version}.json")).is_file()||!base.join(format!("{minecraft_version}.jar")).is_file(){
+  install_minecraft_version(minecraft_version.clone(),game.to_string_lossy().to_string())?;
+ }
+ let effective_loader=if loader=="Vanilla"{"Fabric".to_string()}else{loader.clone()};
+ if resource_type=="mod"{
+  let versions=game.join("versions");let mut loader_ready=false;
+  if let Ok(entries)=std::fs::read_dir(&versions){for e in entries.flatten(){let n=e.file_name().to_string_lossy().to_lowercase();if n.contains(&minecraft_version.to_lowercase())&&((effective_loader=="Fabric"&&n.contains("fabric"))||(effective_loader=="Forge"&&n.contains("forge"))||(effective_loader=="NeoForge"&&n.contains("neoforge"))){loader_ready=true;break;}}}
+  if !loader_ready{install_loader(effective_loader.clone(),minecraft_version.clone(),if loader_version.trim().is_empty(){"latest".into()}else{loader_version},game.to_string_lossy().to_string(),java_path)?;}
+ }
+ let client=reqwest::blocking::Client::builder().user_agent("NexoraLauncher/1.0 (https://github.com/bdfka/NexoraLauncher)").build().map_err(|e|e.to_string())?;
+ let url=format!("https://api.modrinth.com/v2/project/{}/version",project_id);
+ let response=client.get(&url).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|format!("Modrinth API: {e}"))?;
+ let versions:serde_json::Value=response.json().map_err(|e|e.to_string())?;
+ let wanted_loader=match effective_loader.as_str(){"Fabric"=>"fabric","Forge"=>"forge","NeoForge"=>"neoforge",_=>"fabric"};
+ let version=versions.as_array().and_then(|a|a.iter().find(|v|{
+  let compatible=v["game_versions"].as_array().map(|xs|xs.iter().any(|x|x.as_str()==Some(minecraft_version.as_str()))).unwrap_or(false);
+  let loader_ok=resource_type!="mod"||v["loaders"].as_array().map(|xs|xs.iter().any(|x|x.as_str()==Some(wanted_loader))).unwrap_or(false);
+  compatible&&loader_ok
+ })).ok_or(format!("Для Minecraft {minecraft_version} и выбранного загрузчика не найден совместимый файл."))?;
+ let file=version["files"].as_array().and_then(|a|a.iter().find(|f|f["primary"].as_bool()==Some(true)).or_else(||a.first())).ok_or("У версии Modrinth отсутствует файл для загрузки")?;
+ let filename=file["filename"].as_str().ok_or("Modrinth не вернул имя файла")?;
+ if filename.contains('/')||filename.contains('\\')||filename=="."||filename==".."{return Err("Некорректное имя файла от каталога.".into());}
+ let download=file["url"].as_str().ok_or("Modrinth не вернул ссылку загрузки")?;
+ let folder=match resource_type.as_str(){
+  "mod"=>"mods","resourcepack"=>"resourcepacks","shader"=>"shaderpacks",
+  "datapack"=>{if world_name.trim().is_empty()||world_name.contains('/')||world_name.contains('\\')||world_name=="."||world_name==".."{return Err("Укажи корректное имя существующего мира из папки saves.".into());} "datapacks"},
+  _=>return Err("Неизвестный тип ресурса.".into())
+ };
+ let target_dir=if resource_type=="datapack"{game.join("saves").join(&world_name).join(folder)}else{game.join(folder)};
+ if resource_type=="datapack"&&!game.join("saves").join(&world_name).is_dir(){return Err(format!("Мир '{}' не найден в папке saves.",world_name));}
+ std::fs::create_dir_all(&target_dir).map_err(|e|e.to_string())?;
+ let target=target_dir.join(filename);if target.exists(){return Ok(format!("{filename} уже установлен."));}
+ let bytes=client.get(download).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|format!("Ошибка скачивания: {e}"))?.bytes().map_err(|e|e.to_string())?;
+ std::fs::write(&target,&bytes).map_err(|e|e.to_string())?;
+ Ok(format!("{} установлен для Minecraft {}: {} ({} байт). Перезапусти игру, если она открыта.",filename,minecraft_version,target.display(),bytes.len()))
+}
+\npub fn run(){tauri::Builder::default().invoke_handler(tauri::generate_handler![detect_java,choose_game_dir,get_minecraft_versions,get_installed_minecraft_versions,install_modrinth_resource,install_minecraft_version,install_loader,install_optifine,install_curseforge_pack,open_game_folder,install_optimization_pack,launch_game]).run(tauri::generate_context!()).expect("NexoraLauncher failed");}fn main(){run();}
