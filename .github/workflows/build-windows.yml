@@ -60,17 +60,17 @@ jobs:
           <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
             <defs>
               <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#9B4DFF"/>
-                <stop offset="1" stop-color="#5420A8"/>
+                <stop offset="0" stop-color="#FFB13B"/>
+                <stop offset="1" stop-color="#8A3D00"/>
               </linearGradient>
             </defs>
-            <rect width="1024" height="1024" rx="220" fill="#0B0B0F"/>
-            <rect x="72" y="72" width="880" height="880" rx="190" fill="url(#g)"/>
-            <path d="M280 760V264h112l240 310V264h112v496H632L392 450v310z" fill="#FFFFFF"/>
+            <rect width="1024" height="1024" rx="80" fill="#080706"/>
+            <rect x="72" y="72" width="880" height="880" rx="24" fill="url(#g)"/>
+            <path d="M250 760V260h120v180h120V260h120v500H490V560H370v200z" fill="#160D04"/><path d="M610 760V260h120v500z" fill="#FFF0D9"/>
           </svg>
           '@ | Set-Content -Encoding utf8 src-tauri/icons/source.svg
 
-          npx tauri icon src-tauri/icons/source.svg
+          npx tauri icon src-tauri/icons/source.svg\n          Add-Type -AssemblyName System.Drawing\n          $header = New-Object System.Drawing.Bitmap 150,57\n          $hg = [System.Drawing.Graphics]::FromImage($header)\n          $hg.Clear([System.Drawing.Color]::FromArgb(12,8,4))\n          $font = New-Object System.Drawing.Font("Consolas", 13, [System.Drawing.FontStyle]::Bold)\n          $brush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,155,36))\n          $hg.DrawString("NEXORA", $font, $brush, 8, 8)\n          $small = New-Object System.Drawing.Font("Consolas", 7, [System.Drawing.FontStyle]::Bold)\n          $hg.DrawString("MINECRAFT LAUNCHER", $small, $brush, 9, 32)\n          $header.Save("src-tauri/icons/installer-header.bmp", [System.Drawing.Imaging.ImageFormat]::Bmp)\n          $hg.Dispose(); $header.Dispose()\n          $side = New-Object System.Drawing.Bitmap 164,314\n          $sg = [System.Drawing.Graphics]::FromImage($side)\n          $sg.Clear([System.Drawing.Color]::FromArgb(12,8,4))\n          $sg.FillRectangle((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255,138,0))), 18, 30, 128, 128)\n          $sf = New-Object System.Drawing.Font("Consolas", 30, [System.Drawing.FontStyle]::Bold)\n          $sb = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(20,12,4))\n          $sg.DrawString("N", $sf, $sb, 48, 67)\n          $st = New-Object System.Drawing.Font("Consolas", 11, [System.Drawing.FontStyle]::Bold)\n          $sg.DrawString("NEXORA", $font, $brush, 20, 205)\n          $sg.DrawString("MINECRAFT", $st, $brush, 20, 235)\n          $sg.DrawString("LAUNCHER", $st, $brush, 20, 255)\n          $side.Save("src-tauri/icons/installer-sidebar.bmp", [System.Drawing.Imaging.ImageFormat]::Bmp)\n          $sg.Dispose(); $side.Dispose()
           if (!(Test-Path src-tauri/icons/icon.ico)) {
             throw "Tauri icon generation did not produce src-tauri/icons/icon.ico"
           }
