@@ -97,3 +97,32 @@ header{height:62px;letter-spacing:1px}
 .release-entry li::marker{color:#ff941f}
 input[type=checkbox],input[type=radio]{accent-color:#ff8a00}
 @media(max-width:650px){.version-cover{grid-template-columns:1fr}.cover-scene{min-height:130px}.cover-copy{padding:16px}.windowbar{height:38px}.window-controls button{width:38px}}
+
+/* Modrinth resource marketplace */
+.resource-catalog{display:flex;flex-direction:column;gap:16px}
+.resource-catalog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.resource-catalog-head h3{margin:0 0 8px}
+.resource-catalog-head .muted{font-size:16px;margin:0}
+.resource-target{min-width:210px;display:flex;flex-direction:column;gap:7px}
+.resource-target label,.resource-world-target label{font-family:'Press Start 2P',monospace;font-size:8px}
+.resource-target select{width:100%}
+.resource-target small,.resource-world-target small{font-size:15px;color:#c3a17b}
+.resource-target .installed-state{color:#8fce78}.resource-target .missing-state{color:#ffb34f}
+.resource-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.resource-card{min-width:0;padding:16px;background:linear-gradient(145deg,#1b140c,#100d09);border:2px solid #68401d;box-shadow:4px 4px 0 #030201;transition:transform .16s,border-color .16s,box-shadow .16s;animation:resource-pop .28s ease both}
+.resource-card:hover{transform:translateY(-3px);border-color:#ff9a22;box-shadow:5px 7px 0 #030201}
+@keyframes resource-pop{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.resource-card-top{display:flex;align-items:center;gap:11px;min-width:0}
+.resource-icon{width:48px;height:48px;flex:0 0 48px;object-fit:cover;border:2px solid #80501f;background:#0a0806;image-rendering:auto}
+.resource-icon-fallback{display:grid;place-items:center;color:#ff9b27}
+.resource-card-title{min-width:0;display:flex;flex-direction:column;gap:5px;flex:1}
+.resource-card-title b{font-family:'Press Start 2P',monospace;font-size:9px;line-height:1.7;color:#ffe4c1;overflow-wrap:anywhere}
+.resource-card-title small{font-size:15px;color:#b99a76}
+.resource-kind{padding:5px 7px;background:#39210d;border:1px solid #855019;color:#ffb04c;font-size:14px;white-space:nowrap}
+.resource-description{color:#d1b795;font-size:18px;line-height:1.35;min-height:48px;margin:13px 0}
+.resource-stats{display:flex;gap:10px 14px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #503116;border-bottom:1px solid #503116;color:#b99468;font-size:15px}
+.resource-card-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px}
+.resource-card-actions .primary{display:flex;align-items:center;gap:7px;padding:9px 11px;font-size:8px}
+.resource-card-actions .external{font-size:16px}
+.resource-world-target{display:flex;flex-direction:column;gap:8px;padding:14px;background:#100c08;border:1px solid #68401d}
+@media(max-width:850px){.resource-results{grid-template-columns:1fr}}
