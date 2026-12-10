@@ -191,4 +191,5 @@ fn install_modrinth_resource(project_id:String,resource_type:String,minecraft_ve
  std::fs::write(&target,&bytes).map_err(|e|e.to_string())?;
  Ok(format!("{} установлен для Minecraft {}: {} ({} байт). Перезапусти игру, если она открыта.",filename,minecraft_version,target.display(),bytes.len()))
 }
-\npub fn run(){tauri::Builder::default().invoke_handler(tauri::generate_handler![detect_java,choose_game_dir,get_minecraft_versions,get_installed_minecraft_versions,install_modrinth_resource,install_minecraft_version,install_loader,install_optifine,install_curseforge_pack,open_game_folder,install_optimization_pack,launch_game]).run(tauri::generate_context!()).expect("NexoraLauncher failed");}fn main(){run();}
+
+pub fn run(){tauri::Builder::default().invoke_handler(tauri::generate_handler![detect_java,choose_game_dir,get_minecraft_versions,get_installed_minecraft_versions,install_modrinth_resource,install_minecraft_version,install_loader,install_optifine,install_curseforge_pack,open_game_folder,install_optimization_pack,launch_game]).run(tauri::generate_context!()).expect("NexoraLauncher failed");}fn main(){run();}
